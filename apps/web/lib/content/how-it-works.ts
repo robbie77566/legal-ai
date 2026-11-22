@@ -42,7 +42,7 @@ export const HOW_CONTENT = {
     afterTitle: 'After the report',
     afterBody:
       'Your documents and report stay in your account to read, download, and share. If you find new documents later, a fresh analysis that includes them is $99. And what to do next — choosing and briefing an attorney — is exactly what the report was built to make easier.',
-    cta: 'Start the free check',
+    cta: 'Check my case free',
   },
   es: {
     title: 'Cómo funciona la revisión',
@@ -85,6 +85,6 @@ export const HOW_CONTENT = {
     afterTitle: 'Después del informe',
     afterBody:
       'Sus documentos y su informe quedan en su cuenta para leer, descargar y compartir. Si encuentra documentos nuevos después, un análisis fresco que los incluya cuesta $99. Y el siguiente paso — elegir e informar a un abogado — es exactamente lo que el informe existe para facilitar.',
-    cta: 'Empiece la revisión gratis',
+    cta: 'Revise mi caso gratis',
   },
 }

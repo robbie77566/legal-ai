@@ -65,7 +65,7 @@ describe('i18n (i18n_localization.md)', () => {
         <DaybreakLanding />
       </LangProvider>
     )
-    expect(screen.getByText(/Find out what’s really in the court record/)).toBeInTheDocument()
+    expect(screen.getByText(/Find out what’s really in the court record, usually within two hours/)).toBeInTheDocument()
     fireEvent.click(screen.getByTestId('lang-switch'))
     expect(screen.getByText(/Descubra lo que realmente dice el expediente/)).toBeInTheDocument()
     expect(window.localStorage.getItem('snl_lang')).toBe('es')

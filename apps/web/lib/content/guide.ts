@@ -59,7 +59,7 @@ export const GUIDE_CONTENT = {
     cantTitle: 'If you get stuck',
     cant:
       'If the clerk says they can’t find something, ask them to check under the cause number AND the full legal name. If a document truly can’t be found, that’s okay — send us what you have. Your checklist inside the service marks what matters most for your case, and every item has this same guidance built in.',
-    cta: 'Start the free 2-minute check',
+    cta: 'Check my case free: 2 minutes',
     back: 'Back to the home page',
   },
   es: {
@@ -121,7 +121,7 @@ export const GUIDE_CONTENT = {
     cantTitle: 'Si se atora',
     cant:
       'Si el secretario dice que no encuentra algo, pídale que busque por el número de causa Y por el nombre legal completo. Si de verdad no se puede encontrar un documento, no pasa nada — mándenos lo que tenga. Su lista de documentos dentro del servicio marca qué es lo más importante para su caso, y cada documento trae esta misma guía integrada.',
-    cta: 'Empiece la revisión gratis de 2 minutos',
+    cta: 'Revise mi caso gratis: 2 minutos',
     back: 'Volver a la página principal',
   },
 }

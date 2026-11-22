@@ -7,8 +7,8 @@ import { useContent } from '../../../../lib/i18n'
 import { LEARN_CONTENT as L } from '../../../../lib/content/learn'
 
 const CTA = {
-  en: { back: '← All articles', cta: 'Start the free check', missing: 'That article doesn’t exist — here are all of them.' },
-  es: { back: '← Todos los artículos', cta: 'Empiece la revisión gratis', missing: 'Ese artículo no existe — aquí están todos.' },
+  en: { back: '← All articles', cta: 'Check my case free', missing: 'That article doesn’t exist — here are all of them.' },
+  es: { back: '← Todos los artículos', cta: 'Revise mi caso gratis', missing: 'Ese artículo no existe — aquí están todos.' },
 }
 
 export default function LearnArticle() {

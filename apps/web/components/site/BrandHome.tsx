@@ -8,6 +8,8 @@
  */
 import Link from 'next/link'
 import SiteNav from './SiteNav'
+import CtaLink from '../ab/CtaLink'
+import PaletteExperiment from '../ab/PaletteExperiment'
 import ReturningLine from '../daybreak/ReturningLine'
 import { useContent } from '../../lib/i18n'
 import { HOME_CONTENT as H } from '../../lib/content/home'
@@ -26,12 +28,14 @@ export default function BrandHome() {
           {t.heroBody}
           <strong className="db-hl text-db-ink">{t.heroPrice}</strong>
         </p>
-        <Link
+        <CtaLink
           href="/check"
+          position="home-hero"
           className="mt-7 inline-block rounded-xl bg-db-accent px-6 py-4 text-lg font-semibold text-db-surface"
         >
           {t.cta}
-        </Link>
+        </CtaLink>
+        <PaletteExperiment pingView />
         <p className="mt-3 text-sm text-db-muted">{t.ctaSub}</p>
         <ReturningLine className="mt-2" />
       </header>

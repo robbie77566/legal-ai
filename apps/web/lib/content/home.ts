@@ -3,11 +3,11 @@
  * languages ship together (i18n R7); the parity test walks this object. */
 export const HOME_CONTENT = {
   en: {
-    heroTitle: 'We read your loved one’s court record and show you what’s really in it.',
+    heroTitle: 'Your loved one’s court record runs to thousands of pages. See what’s in it, usually within two hours.',
     heroBody:
-      'After a Texas conviction, the record holds the answers — but reading it costs thousands, and going without it can waste the one real chance to challenge the conviction. We read every page and give you a plain-English report, with every finding backed by an exact quote from the record. ',
+      'After a Texas conviction, the record holds the answers. We read every page and look for trial lawyer mistakes, evidence the State never turned over, discredited forensic science and sentencing errors. Every finding comes with the exact words from the record, page and line, in a plain-English report you can hand to a lawyer. ',
     heroPrice: '$299, one price.',
-    cta: 'Start the free check',
+    cta: 'Check my case free',
     ctaSub: 'Two minutes. No payment, no account, no obligation.',
     stepsTitle: 'How it works',
     steps: [
@@ -35,11 +35,11 @@ export const HOME_CONTENT = {
     footerCta: 'Find out if your case fits — free',
   },
   es: {
-    heroTitle: 'Leemos el expediente judicial de su ser querido y le mostramos lo que realmente contiene.',
+    heroTitle: 'El expediente judicial de su ser querido tiene miles de páginas. Vea lo que contiene, normalmente en unas dos horas.',
     heroBody:
-      'Después de una condena en Texas, el expediente tiene las respuestas — pero leerlo cuesta miles de dólares, y no tenerlo puede desperdiciar la única oportunidad real de impugnar la condena. Leemos cada página y le damos un informe en lenguaje claro, con cada hallazgo respaldado por una cita exacta del expediente. ',
+      'Después de una condena en Texas, el expediente tiene las respuestas. Leemos cada página y buscamos errores del abogado del juicio, pruebas que la Fiscalía nunca entregó, ciencia forense desacreditada y errores en la sentencia. Cada hallazgo viene con las palabras exactas del expediente, página y línea, en un informe en lenguaje claro que puede entregar a un abogado. ',
     heroPrice: '$299, un solo precio.',
-    cta: 'Empiece la revisión gratis',
+    cta: 'Revise mi caso gratis',
     ctaSub: 'Dos minutos. Sin pago, sin cuenta, sin compromiso.',
     stepsTitle: 'Cómo funciona',
     steps: [

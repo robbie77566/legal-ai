@@ -52,7 +52,7 @@ export const SAMPLE_REPORT_CONTENT = {
     nothingBody:
       'Some reviews end with no findings. That report says so plainly and shows what we checked. An honest "nothing found" is information too — we treat it with the same care, and the next step is the same: take it to a lawyer.',
     ctaLead: 'This is what $299 buys — for your loved one’s real record.',
-    cta: 'Start the free check',
+    cta: 'Check my case free',
   },
   es: {
     banner:
@@ -95,6 +95,6 @@ export const SAMPLE_REPORT_CONTENT = {
     nothingBody:
       'Algunas revisiones terminan sin hallazgos. Ese informe lo dice claramente y muestra qué verificamos. Un honesto "no se encontró nada" también es información — la tratamos con el mismo cuidado, y el siguiente paso es el mismo: llevárselo a un abogado.',
     ctaLead: 'Esto es lo que compran los $299 — para el expediente real de su ser querido.',
-    cta: 'Empiece la revisión gratis',
+    cta: 'Revise mi caso gratis',
   },
 }

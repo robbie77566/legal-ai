@@ -6,15 +6,15 @@ import { NOT_A_LAW_FIRM, QUALITY_CHECKED } from '@hg/case-lifecycle'
  * never compare it to a lawyer, weigh a claim, or hold anyone out as one. */
 export const LANDING_CONTENT = {
   en: {
-    cta: 'See if this fits your case — free, 2 minutes',
-    ctaNav: 'See if this fits — free',
+    cta: 'Check my case free · 2 minutes',
+    ctaNav: 'Check my case free',
     signIn: 'Sign in',
-    ctaSticky: 'Free 2-minute check',
-    heroTitle: 'Find out what’s really in the court record — before you spend thousands.',
+    ctaSticky: 'Check my case free',
+    heroTitle: 'Find out what’s really in the court record, usually within two hours.',
     heroBody:
-      'AI built for one job: Texas convictions after the trial is over. It reads every page of your loved one’s record, runs six checks for the issues post-conviction law recognises, and shows you only what it can prove with the exact words from the record — page and line. If a quote isn’t really there, it never reaches you. Explained in plain English. ',
+      'AI built for one job: Texas convictions after the trial is over. It reads every page of your loved one’s record and looks for trial lawyer mistakes, evidence the State never turned over, discredited forensic science, sentencing errors and jury selection problems. You see only what it can show with the exact words from the record, page and line, explained in plain English. If a quote isn’t really there, it never reaches you. ',
     heroPrice: '$299. One price, no per-page fees.',
-    heroSub: 'Free 2-minute check · Not a law firm · Information, not legal advice',
+    heroSub: 'Free 2-minute check · Usually ready within 2 hours · Not a law firm · Information, not legal advice',
     sampleLink: 'See a sample report first',
     whyTitle: 'Why not just upload it to ChatGPT?',
     whyIntro: 'You can. Here is what you would be missing.',
@@ -113,16 +113,16 @@ export const LANDING_CONTENT = {
     staffSignIn: 'Staff sign in',
   },
   es: {
-    cta: 'Vea si aplica a su caso — gratis, 2 minutos',
-    ctaNav: 'Vea si aplica — gratis',
+    cta: 'Revise mi caso gratis · 2 minutos',
+    ctaNav: 'Revise mi caso gratis',
     signIn: 'Iniciar sesión',
-    ctaSticky: 'Revisión gratis de 2 minutos',
-    heroTitle: 'Descubra lo que realmente dice el expediente — antes de gastar miles de dólares.',
+    ctaSticky: 'Revise mi caso gratis',
+    heroTitle: 'Descubra lo que realmente dice el expediente, normalmente en unas dos horas.',
     heroBody:
-      'Inteligencia artificial creada para una sola tarea: condenas de Texas después del juicio. Lee cada página del expediente de su ser querido, hace seis verificaciones de los problemas que la ley post-condena reconoce, y le muestra solo lo que puede probar con las palabras exactas del expediente — página y línea. Si una cita no está realmente ahí, nunca le llega. Explicado en palabras sencillas. ',
+      'Inteligencia artificial creada para una sola tarea: condenas de Texas después del juicio. Lee cada página del expediente de su ser querido y busca errores del abogado del juicio, pruebas que la Fiscalía nunca entregó, ciencia forense desacreditada, errores en la sentencia y problemas en la selección del jurado. Usted ve solo lo que puede mostrar con las palabras exactas del expediente, página y línea, explicado en palabras sencillas. Si una cita no está realmente ahí, nunca le llega. ',
     heroPrice: '$299. Un solo precio, sin cargos por página.',
     heroSub:
-      'Revisión gratis de 2 minutos · No somos un bufete de abogados · Información, no consejo legal',
+      'Revisión gratis de 2 minutos · Normalmente listo en 2 horas · No somos un bufete de abogados · Información, no consejo legal',
     sampleLink: 'Vea primero un reporte de muestra',
     whyTitle: '¿Por qué no simplemente subirlo a ChatGPT?',
     whyIntro: 'Puede hacerlo. Esto es lo que le faltaría.',

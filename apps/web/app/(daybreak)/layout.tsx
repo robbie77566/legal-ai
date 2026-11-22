@@ -17,10 +17,35 @@ const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '600'], variabl
 // The lockup's marker script (the logo's "Snot Nose"), used only by BrandLogo's fallback.
 const marker = Permanent_Marker({ subsets: ['latin'], weight: '400', variable: '--font-db-marker' })
 
+/**
+ * What search results and link previews show (2026-11-22): plain words a
+ * family would search for, the two-hour turnaround and the price. The
+ * Open Graph copy is neutral about the reader's situation on purpose:
+ * boosted Facebook link posts carry it, and Meta refuses ads that imply a
+ * criminal record. The image is ./opengraph-image.png
+ * (docs/design/share_card). metadataBase makes its URL absolute per
+ * environment (NEXTAUTH_URL is set on both blueprints at build time).
+ */
+const SITE_TITLE = `Texas Court Record Review for Families | ${BRAND.name}`
+const SITE_DESCRIPTION =
+  'We read every page of your loved one’s Texas court record and show what’s in it, word for word. Usually ready within 2 hours. $299. Free 2-minute check. Not a law firm.'
+const SHARE_TITLE = 'See what’s really in a Texas court record, usually within two hours'
+const SHARE_DESCRIPTION =
+  'Every page read, every finding quoted word for word with page and line. $299, one price. Free 2-minute check. Not a law firm, not legal advice.'
+
 export const metadata: Metadata = {
-  title: `${BRAND.name} — ${BRAND.tagline}`,
-  description:
-    'Find out what is really in the Texas court record — before you spend thousands. World-class AI built for Texas post-conviction, every finding backed by an exact quote from the record. $299, one price. Information, not legal advice.',
+  metadataBase: new URL(process.env.NEXTAUTH_URL ?? BRAND.url),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: 'website',
+    siteName: BRAND.name,
+    locale: 'en_US',
+    alternateLocale: ['es_US'],
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
+  },
+  twitter: { card: 'summary_large_image', title: SHARE_TITLE, description: SHARE_DESCRIPTION },
 }
 
 export const viewport: Viewport = {

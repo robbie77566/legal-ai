@@ -62,7 +62,7 @@ describe('<ProfessionalNav />', () => {
     expect(screen.getByRole('link', { name: 'Inbox' })).toHaveAttribute('href', '/counsel/inbox')
     expect(screen.getByTestId('professional-sign-out')).toBeInTheDocument()
     expect(screen.queryByText('Your reviews')).toBeNull()
-    expect(screen.queryByText('Start the free check')).toBeNull()
+    expect(screen.queryByText('Check my case free')).toBeNull()
   })
 })
 

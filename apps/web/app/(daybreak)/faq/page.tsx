@@ -7,7 +7,7 @@ import { SITE_FAQ_CONTENT as F } from '../../../lib/content/site-faq'
 
 export default function SiteFaq() {
   const t = useContent(F)
-  const cta = useContent({ en: 'Start the free check', es: 'Empiece la revisión gratis' })
+  const cta = useContent({ en: 'Check my case free', es: 'Revise mi caso gratis' })
   return (
     <main className="mx-auto max-w-2xl px-5">
       <SiteNav />

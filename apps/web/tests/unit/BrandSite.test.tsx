@@ -11,7 +11,7 @@ import About from '@/app/(daybreak)/about/page'
 describe('brand site (P1)', () => {
   it('home renders hero, nav, trust block, and the honesty filter — CTA to the free check', () => {
     render(<BrandHome />)
-    expect(screen.getByRole('heading', { name: /what.s really in it/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /See what.s in it, usually within two hours/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/pricing')
     expect(screen.getByTestId('nav-signin')).toHaveAttribute('href', '/auth/signin')
     expect(screen.getByText(/re-checked against your documents/)).toBeInTheDocument()
@@ -70,7 +70,7 @@ describe('learn article', () => {
     expect(screen.getByRole('heading', { name: /What is an 11\.07 writ/ })).toBeInTheDocument()
     expect(screen.getByText(/not a second appeal/)).toBeInTheDocument()
     expect(screen.getByText(/not legal advice/)).toBeInTheDocument()
-    const ctas = screen.getAllByRole('link', { name: /Start the free check/ })
+    const ctas = screen.getAllByRole('link', { name: /Check my case free/ })
     expect(ctas.length).toBeGreaterThanOrEqual(2) // nav + article footer
     expect(ctas.every((l) => l.getAttribute('href') === '/check')).toBe(true)
   })

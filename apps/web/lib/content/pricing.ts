@@ -30,7 +30,7 @@ export const PRICING_CONTENT = {
     sampleLink: 'See a sample report before you decide',
     payTitle: 'Paying',
     payBody: 'Card, or installments through Affirm/Klarna at checkout. If you have a promo code, it applies before payment.',
-    cta: 'Start the free check',
+    cta: 'Check my case free',
   },
   es: {
     title: 'Un solo precio: $299',
@@ -61,6 +61,6 @@ export const PRICING_CONTENT = {
     sampleLink: 'Vea un informe de muestra antes de decidir',
     payTitle: 'Formas de pago',
     payBody: 'Tarjeta, o pagos a plazos con Affirm/Klarna al pagar. Si tiene un código promocional, se aplica antes del pago.',
-    cta: 'Empiece la revisión gratis',
+    cta: 'Revise mi caso gratis',
   },
 }

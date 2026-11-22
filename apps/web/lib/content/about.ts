@@ -15,7 +15,7 @@ export const ABOUT_CONTENT = {
     notTitle: 'What we are not',
     notBody:
       'We are not a law firm, we do not give legal advice, and we never tell you or your loved one what to file. Our report is information about what is in the record — built to be handed to a licensed attorney, who is the right person for every next step. If your case isn’t a fit, the free check says so before you pay anything.',
-    cta: 'Start the free check',
+    cta: 'Check my case free',
   },
   es: {
     title: 'Sobre Snot Nose Legal',
@@ -31,6 +31,6 @@ export const ABOUT_CONTENT = {
     notTitle: 'Lo que no somos',
     notBody:
       'No somos un bufete, no damos consejos legales y nunca le decimos a usted o a su ser querido qué presentar. Nuestro informe es información sobre lo que hay en el expediente — hecho para entregarse a un abogado con licencia, que es la persona correcta para cada paso siguiente. Si su caso no encaja, la verificación gratis se lo dice antes de que pague nada.',
-    cta: 'Empiece la revisión gratis',
+    cta: 'Revise mi caso gratis',
   },
 }

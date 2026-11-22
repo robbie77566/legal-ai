@@ -24,7 +24,7 @@ const NAV = {
     signIn: 'Sign in',
     reviews: 'Your reviews',
     guide: 'Get your documents',
-    cta: 'Start the free check',
+    cta: 'Check my case free',
     ctaAgain: 'Start another review',
   },
   es: {
@@ -36,7 +36,7 @@ const NAV = {
     signIn: 'Iniciar sesión',
     reviews: 'Sus revisiones',
     guide: 'Consiga sus documentos',
-    cta: 'Empiece la revisión gratis',
+    cta: 'Revise mi caso gratis',
     ctaAgain: 'Empiece otra revisión',
   },
 }

@@ -15,7 +15,7 @@ export const CONTACT_CONTENT = {
     cantTitle: 'What we can’t do',
     cant:
       'We can’t give legal advice — not by email, not ever. We can’t tell you what to file, predict an outcome, or interpret the law for your situation. Those questions belong with a licensed attorney, and your report is built to make that conversation productive.',
-    cta: 'Start the free check',
+    cta: 'Check my case free',
   },
   es: {
     title: 'Contáctenos',
@@ -32,6 +32,6 @@ export const CONTACT_CONTENT = {
     cantTitle: 'Lo que no podemos hacer',
     cant:
       'No podemos dar consejos legales — ni por correo, ni nunca. No podemos decirle qué presentar, predecir un resultado ni interpretar la ley para su situación. Esas preguntas corresponden a un abogado con licencia, y su informe está hecho para que esa conversación sea productiva.',
-    cta: 'Empiece la revisión gratis',
+    cta: 'Revise mi caso gratis',
   },
 }
