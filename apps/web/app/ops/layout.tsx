@@ -28,6 +28,8 @@ const NAV: [string, string][] = [
   ['/ops/sign-ins', 'Sign-ins'],
   ['/ops/promos', 'Promos'],
   ['/ops/money', 'Money'],
+  // Where families say they heard about us (heard_about_us_ux.md §7). ADMIN only.
+  ['/ops/sources', 'Sources'],
   ['/ops/feedback', 'Feedback'],
   ['/ops/retention', 'Retention'],
   ['/ops/diagnostics', 'Diagnostics'],

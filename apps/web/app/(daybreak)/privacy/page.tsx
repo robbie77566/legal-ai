@@ -22,6 +22,10 @@ export default function PrivacyPolicy() {
         card numbers), the court documents you upload, and the analysis we produce from them. We do
         not buy data about you, and we do not sell or share your data for advertising.
       </p>
+      <p className="mt-2">
+        If you tell us how you heard about us, we keep that answer to understand which outreach
+        helps families. It is optional, and it is never used to contact you.
+      </p>
 
       <h2 className="mt-6 font-db-serif text-xl font-semibold">How your documents are used</h2>
       <p className="mt-2">

@@ -242,3 +242,26 @@ describe('case file header — who the record is about (2026-11-01)', () => {
     expect(subject).not.toHaveTextContent(/not given/)
   })
 })
+
+/** heard_about_us_test_plan.md U11 — story C2: where the family heard about us, read-only. */
+describe('case file header — how they heard about us', () => {
+  const withFile = (file: unknown) =>
+    vi.stubGlobal('fetch', vi.fn(async (url: RequestInfo | URL) => ({ ok: true, status: 200, json: async () => (String(url).endsWith('/file') ? file : String(url).endsWith('/pipeline') ? PIPELINE : String(url).endsWith('/timeline') ? [] : { ok: true }) }) as Response))
+
+  it('names the answer on a family case', async () => {
+    withFile({ ...FILE, case: { ...FILE.case, heardFrom: 'facebook_group' } })
+    render(<CaseFilePage />)
+    expect(await screen.findByTestId('case-heard')).toHaveTextContent('heard: A Facebook group')
+  })
+
+  it('says "not answered" when there is none, and is absent on a counsel matter', async () => {
+    withFile({ ...FILE, case: { ...FILE.case, heardFrom: null } })
+    const { unmount } = render(<CaseFilePage />)
+    expect(await screen.findByTestId('case-heard')).toHaveTextContent('heard: not answered')
+    unmount()
+    withFile({ ...FILE, case: { ...FILE.case, variant: 'counsel', matterVehicle: '11.07' }, matter: { clientInitials: 'gw' } })
+    render(<CaseFilePage />)
+    await screen.findByTestId('case-subject')
+    expect(screen.queryByTestId('case-heard')).toBeNull()
+  })
+})

@@ -7,6 +7,9 @@ import { useContent } from '@/lib/i18n'
 import { CHECK_OUTCOME_COPY } from '@/lib/content/check-outcomes'
 import { LRIS_URL, NO_REFERRAL_FEE } from '@hg/case-lifecycle'
 import NotASubstitute from '@/components/NotASubstitute'
+import HeardFromCard from '@/components/HeardFromCard'
+import { visitSource } from '@/lib/ab'
+import { heardState } from '@/lib/content/heard-from'
 import {
   nextQuestion,
   routeEligibility,
@@ -229,6 +232,12 @@ export default function EligibilityCheck() {
   const [answers, setAnswers] = useState<EligibilityAnswers>({})
   const [history, setHistory] = useState<QuestionId[]>([])
   const [resume, setResume] = useState<{ answers: EligibilityAnswers; outcome: string } | null>(null)
+  // "How did you hear about us?" (heard_about_us_ux.md §3): the card needs
+  // this check's draft token, and shows only if this browser has neither
+  // answered nor skipped it before.
+  const [token, setToken] = useState<string | null>(null)
+  const [heardBefore, setHeardBefore] = useState<'answered' | 'skipped' | null | undefined>(undefined)
+  useEffect(() => { setHeardBefore(heardState()) }, [])
 
   // G-E2: a finished check is resumable from the same browser (the token
   // lives 30 days server-side). Offered, never forced.
@@ -256,11 +265,12 @@ export default function EligibilityCheck() {
       void apiFetch('/eligibility/draft', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ answers: next, outcome: routed.outcome }),
+        body: JSON.stringify({ answers: next, outcome: routed.outcome, visit: visitSource() }),
       })
         .then((r) => r.json())
         .then((d) => {
           if (d?.token) {
+            setToken(d.token)
             sessionStorage.setItem('snl_draft_token', d.token)
             try { window.localStorage.setItem('snl_draft_token', d.token) } catch { /* private mode */ }
           }
@@ -297,13 +307,26 @@ export default function EligibilityCheck() {
           <p className="font-semibold">You finished this check before.</p>
           <p className="mt-1">Your answers came out as <strong>{outcomeWords[resume.outcome] ?? resume.outcome}</strong>. Pick up where you left off, or start fresh.</p>
           <div className="mt-3 flex gap-2">
-            <button onClick={() => { setAnswers(resume.answers); try { sessionStorage.setItem('snl_draft_token', window.localStorage.getItem('snl_draft_token') ?? '') } catch { /* ignore */ } setResume(null) }} className="rounded-lg bg-db-accent px-4 py-2 font-semibold text-db-surface" data-testid="resume-yes">Pick up where I left off</button>
+            <button onClick={() => { setAnswers(resume.answers); try { const t = window.localStorage.getItem('snl_draft_token') ?? ''; sessionStorage.setItem('snl_draft_token', t); if (t) setToken(t) } catch { /* ignore */ } setResume(null) }} className="rounded-lg bg-db-accent px-4 py-2 font-semibold text-db-surface" data-testid="resume-yes">Pick up where I left off</button>
             <button onClick={() => { try { window.localStorage.removeItem('snl_draft_token') } catch { /* ignore */ } setResume(null) }} className="rounded-lg border border-db-line px-4 py-2" data-testid="resume-no">Start over</button>
           </div>
         </div>
       )}
       {result ? (
-        <OutcomeScreen result={result} />
+        <>
+          <OutcomeScreen result={result} />
+          {token && heardBefore === null && (
+            <HeardFromCard
+              token={token}
+              outcome={result.outcome}
+              onSkip={() => {
+                // Focus never stays on a removed node (UX §6): back to the outcome heading.
+                const h = document.querySelector<HTMLElement>('[data-testid="outcome"] h2')
+                if (h) { h.tabIndex = -1; h.focus() }
+              }}
+            />
+          )}
+        </>
       ) : current ? (
         <div>
           <p className="text-sm text-db-muted">

@@ -7,6 +7,9 @@ import { apiFetch } from '@/lib/api'
 import { useLang } from '@/lib/i18n'
 import PasswordField from '@/components/daybreak/PasswordField'
 import { DISCLOSURE_SET_VERSION } from '@hg/case-lifecycle/disclosures'
+import { HEARD_FROM_CODES, isHeardFrom } from '@hg/case-lifecycle/heard-from'
+import { visitSource } from '@/lib/ab'
+import { HEARD_FROM_CONTENT, heardState } from '@/lib/content/heard-from'
 
 /**
  * S1 purchase flow (landing spec §3): [1] disclosure review (W-2 — a distinct
@@ -63,6 +66,11 @@ export default function BuyPage() {
     void apiFetch('/buy/disclosure-ack').then(async (r) => { if (r.ok) { const d = await r.json(); if (d?.ackedAt) setPriorAck(d.ackedAt) } }).catch(() => {})
   }, [session?.user])
   const { lang } = useLang()
+  // "How did you hear about us?" second chance (story A4, heard_about_us_ux.md §5):
+  // only on the account step, only when this browser never answered it.
+  const [heardFrom, setHeardFrom] = useState('')
+  const [askHeard, setAskHeard] = useState(false)
+  useEffect(() => { setAskHeard(heardState() !== 'answered') }, [])
   // Promo (promo_codes.md §1): collapsed by default, validated server-side,
   // explicit applied state; $0 renders as Free and skips payment entirely.
   const [promoOpen, setPromoOpen] = useState(false)
@@ -160,6 +168,8 @@ export default function BuyPage() {
         kind: 'review',
         ...(draftToken ? { draftToken } : {}),
         ...(confirmedCode ? { promoCode: confirmedCode } : {}),
+        ...(isHeardFrom(heardFrom) ? { heardFrom } : {}),
+        visit: visitSource(),
       }),
     })
     if (res.status === 503) {
@@ -377,6 +387,22 @@ export default function BuyPage() {
                 className="mt-1 w-full rounded-lg border border-db-line bg-db-surface p-3"
               />
             </label>
+            {askHeard && (
+              <label className="block">
+                <span className="text-sm font-semibold">{HEARD_FROM_CONTENT.en.field}</span>
+                <select
+                  value={heardFrom}
+                  onChange={(e) => setHeardFrom(e.target.value)}
+                  data-testid="buy-heard-from"
+                  className="mt-1 w-full rounded-lg border border-db-line bg-db-surface p-3"
+                >
+                  <option value="">{HEARD_FROM_CONTENT.en.placeholder}</option>
+                  {HEARD_FROM_CODES.map((code) => (
+                    <option key={code} value={code}>{HEARD_FROM_CONTENT.en.labels[code]}</option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
           <button
             type="submit"

@@ -588,6 +588,15 @@ model Case {
   subjectName    String?
   slaStartedAt   DateTime?  // stamped once by docs.complete (US-3)
   expectedReadyAt DateTime?
+  // How the family heard about us and the link tag of their visit, copied
+  // from the free check (or the account step) at purchase. Marketing only:
+  // read by /ops/sources, the staff case file and the family's export —
+  // never by eligibility, the report, or any email (heard_about_us_engineering.md).
+  heardFrom   String?
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  utmContent  String?
 
   // ── D: record inventory (persona_rollout_plan.md §4, §5 D) ──
   // Projection written only by inventory.service recomputeMeter: the bucket
@@ -641,10 +650,31 @@ model EligibilityDraft {
   token     String   @id
   answers   Json
   outcome   String
+  // Its anonymous CheckSource tally row (heard_about_us_engineering.md): the
+  // only link between the row and the check, gone when the draft goes.
+  sourceId  String?
   createdAt DateTime @default(now())
   expiresAt DateTime
 
   @@index([expiresAt])
+}
+
+// "How did you hear about us?" tally (heard_about_us_engineering.md §1): one
+// row per finished free check. Pre-tenant like EligibilityDraft, but holds no
+// token, no answers and no time of day — counts-grade, not linkable to a
+// person once the draft is gone. Kept 14 months (analytics plan §2), then the
+// draft sweep deletes it.
+model CheckSource {
+  id          String   @id @default(cuid())
+  day         DateTime @db.Date // America/Chicago civil date of the result
+  outcome     String
+  heardFrom   String? // HEARD_FROM_CODES (case-lifecycle/heard-from.ts); null until answered
+  utmSource   String? // the visit's link tag, ≤ 60 chars each
+  utmMedium   String?
+  utmCampaign String?
+  utmContent  String?
+
+  @@index([day])
 }
 
 enum ChecklistItemState {

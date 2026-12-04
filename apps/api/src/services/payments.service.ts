@@ -69,6 +69,41 @@ interface CheckoutMetadata {
   promoCode?: string; // attribution + paid-path redemption (promo_codes.md)
   /** Overage only: how many 2,500-page blocks this session bought (Stripe metadata is strings). */
   blocks?: string;
+  /** "How did you hear about us?" from the account step (A4) and the visit's link tag. */
+  heardFrom?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  utmContent?: string;
+}
+
+/**
+ * Where the family heard about us, for the new case (heard_about_us_engineering.md §3):
+ * the free check's answer wins, the account step's fills in; the link tag
+ * comes from the check's visit when it had one. Metadata is re-validated —
+ * an unknown code or an over-long tag is dropped, never stored.
+ */
+export async function caseSourceFor(
+  draft: { sourceId: string | null } | null,
+  meta: Partial<CheckoutMetadata>
+): Promise<{ heardFrom: string | null; utmSource: string | null; utmMedium: string | null; utmCampaign: string | null; utmContent: string | null }> {
+  const { isHeardFrom } = await import('@hg/case-lifecycle');
+  const row = draft?.sourceId ? await prisma.checkSource.findUnique({ where: { id: draft.sourceId } }) : null;
+  const tag = (v: unknown) => (typeof v === 'string' && v.length > 0 && v.length <= 60 ? v : null);
+  const metaHeard = isHeardFrom(meta.heardFrom) ? meta.heardFrom : null;
+  // An unanswered check that the buyer answered at the account step: count
+  // it on the check's row too, so the check-level report sees it.
+  if (row && !row.heardFrom && metaHeard) {
+    await prisma.checkSource.update({ where: { id: row.id }, data: { heardFrom: metaHeard } }).catch(() => {});
+  }
+  const rowHasTag = Boolean(row && (row.utmSource || row.utmMedium || row.utmCampaign || row.utmContent));
+  return {
+    heardFrom: (isHeardFrom(row?.heardFrom) ? row!.heardFrom : null) ?? metaHeard,
+    utmSource: rowHasTag ? row!.utmSource : tag(meta.utmSource),
+    utmMedium: rowHasTag ? row!.utmMedium : tag(meta.utmMedium),
+    utmCampaign: rowHasTag ? row!.utmCampaign : tag(meta.utmCampaign),
+    utmContent: rowHasTag ? row!.utmContent : tag(meta.utmContent),
+  };
 }
 
 /**
@@ -218,6 +253,7 @@ export async function fulfillCheckoutSession(session: {
       : {}),
   };
   const needsInterview = interviewNeeded({ lane: setup.lane, facts });
+  const heard = await caseSourceFor(draft, meta);
 
   const caseId = await withTenant(tenantId, async (tx) => {
     const created = await tx.case.create({
@@ -231,6 +267,7 @@ export async function fulfillCheckoutSession(session: {
         convictionYear: facts.convictionYear ?? undefined,
         facts: Object.keys(facts).length ? (facts as Prisma.InputJsonValue) : undefined,
         ...(facts.judgmentDate ? { deadlineFacts: { judgmentDate: facts.judgmentDate } as Prisma.InputJsonValue } : {}),
+        ...heard,
         accessList: { create: { userId, role: 'ADMIN' } },
       },
     });

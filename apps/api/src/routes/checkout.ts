@@ -3,7 +3,8 @@ import crypto from 'crypto';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import prisma, { withTenant } from '@hg/database';
-import { DISCLOSURE_SET_VERSION } from '@hg/case-lifecycle';
+import { DISCLOSURE_SET_VERSION, HEARD_FROM_CODES } from '@hg/case-lifecycle';
+import { VisitSchema, utmColumns, type Visit } from './eligibility';
 import { fulfillCheckoutSession, getStripe, PRICES_CENTS, type PurchaseKind } from '../services/payments.service';
 
 /**
@@ -36,7 +37,20 @@ const SessionSchema = z.object({
   // documents page sends the count the 402 named, so the family buys the
   // whole shortfall in one purchase. Never a fraction, never zero.
   blocks: z.number().int().min(1).max(100).optional(),
+  // "How did you hear about us?" from the account step (story A4), and the
+  // visit's link tag — both optional, both copied onto the case at
+  // fulfilment. An unknown choice is dropped, never refused: it is optional.
+  heardFrom: z.enum(HEARD_FROM_CODES).optional().catch(undefined),
+  visit: VisitSchema,
 });
+
+/** Stripe metadata for the heard-from answer and the link tag (strings, ≤ 60 chars). */
+function sourceMetadata(heardFrom: string | undefined, visit: Visit): Record<string, string> {
+  const utm = utmColumns(visit);
+  return Object.fromEntries(
+    Object.entries({ heardFrom, ...utm }).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1].length > 0)
+  );
+}
 
 export default async function checkoutRoutes(fastify: FastifyInstance) {
   const accountLimit = { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } };
@@ -198,7 +212,8 @@ export default async function checkoutRoutes(fastify: FastifyInstance) {
       return reply.status(403).send({ error: 'Consumer purchases only' });
     }
 
-    const { kind, draftToken, caseId, promoCode, blocks: blocksRaw } = SessionSchema.parse(request.body);
+    const { kind, draftToken, caseId, promoCode, blocks: blocksRaw, heardFrom, visit } = SessionSchema.parse(request.body);
+    const source = kind === 'review' ? sourceMetadata(heardFrom, visit) : {};
     // An overage attaches to an existing case — fulfilment would skip a
     // session without one, so refuse it before any money moves.
     if (kind === 'overage' && !caseId) {
@@ -249,6 +264,7 @@ export default async function checkoutRoutes(fastify: FastifyInstance) {
             userId, tenantId, kind: 'review' as const,
             ...(draftToken ? { draftToken } : {}),
             promoCode: appliedPromo,
+            ...source,
           },
         };
         const result = await fulfillCheckoutSession(synthetic);
@@ -319,6 +335,7 @@ export default async function checkoutRoutes(fastify: FastifyInstance) {
         ...(caseId ? { caseId } : {}),
         ...(kind === 'overage' ? { blocks: String(blocks) } : {}),
         ...(appliedPromo ? { promoCode: appliedPromo } : {}),
+        ...source,
       },
     });
 

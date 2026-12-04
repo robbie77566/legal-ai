@@ -18,6 +18,7 @@ import { opsOrganisationRoutes } from './ops-organisations';
 import { opsInvestigationRoutes } from './investigations';
 import { opsProfessionalRoutes, professionalOverview } from './ops-professional';
 import { opsSignInRoutes } from './ops-sign-ins';
+import { opsSourcesRoutes } from './ops-sources';
 import { signInCounts } from '../services/sign-ins.service';
 
 /**
@@ -33,7 +34,7 @@ const STALL_DAYS = 7;
 // the actions that unblock a family. Money, deletion, promos, drills, and
 // per-case cost stay ADMIN. Enforced here, not in the browser.
 const SUPPORT_WRITES = new Set(['delay-ours', 'delay-cleared', 'resume', 'contact', 'requests']);
-const SUPPORT_DENIED_READS = [/^\/ops\/payments/, /^\/ops\/refunds/, /^\/ops\/promos/, /^\/ops\/invoices/, /^\/ops\/credits/, /^\/ops\/retention-candidates/, /^\/ops\/sentry-test/, /^\/ops\/diagnostics/, /^\/ops\/costs/, /^\/ops\/cogs-by-case/, /\/cogs$/, /^\/ops\/eval\/runs/];
+const SUPPORT_DENIED_READS = [/^\/ops\/payments/, /^\/ops\/refunds/, /^\/ops\/promos/, /^\/ops\/invoices/, /^\/ops\/credits/, /^\/ops\/retention-candidates/, /^\/ops\/sentry-test/, /^\/ops\/diagnostics/, /^\/ops\/costs/, /^\/ops\/cogs-by-case/, /\/cogs$/, /^\/ops\/eval\/runs/, /^\/ops\/sources/];
 
 /** Fire-and-forget customer email to the case owner (never fails a request). */
 async function notifyCaseOwner(caseId: string, send: (email: string, origin: string) => Promise<unknown>) {
@@ -75,6 +76,8 @@ export default async function opsRoutes(fastify: FastifyInstance) {
   await fastify.register(opsProfessionalRoutes);
   // Sign-in log and the account summary the admin's SMS links to (staff_console.md §12).
   await fastify.register(opsSignInRoutes);
+  // Where families say they heard about us (story C1): ADMIN only, counts only.
+  await fastify.register(opsSourcesRoutes);
 
   // OPS-6 contact log: what Support said to the family, on the case file.
   fastify.post('/cases/:id/contact', async (request, reply) => {

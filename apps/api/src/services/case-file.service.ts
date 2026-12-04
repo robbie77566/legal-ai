@@ -19,6 +19,8 @@ const caseSelect = {
   county: true, convictionYear: true,
   // The person in custody, as the family named them (2026-11-01) — beside the account holder on the case file header.
   subjectName: true,
+  // "How did you hear about us?" (story C2): read-only on the case file.
+  heardFrom: true,
   ocrHalt: true, delayOurs: true, expectedReadyAt: true, slaStartedAt: true, createdAt: true, updatedAt: true,
   // Record inventory (workstream D): the meter projection, read-only here.
   recordBucket: true, meteredPages: true, inventoryAt: true,

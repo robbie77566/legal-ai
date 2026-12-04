@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import crypto from 'crypto';
 import prisma from '@hg/database';
+import { HEARD_FROM_CODES, centralDay } from '@hg/case-lifecycle';
 
 /**
  * Anonymous S0 eligibility drafts (ENG-7, workflow S0):
@@ -26,29 +27,87 @@ const OUTCOMES = [
   'not_fit_other',
 ] as const;
 
+/**
+ * The visit's link tag (visitSource() in apps/web/lib/ab.ts): utm fields we
+ * wrote into our own links, capped at 60 characters. Over-long or unknown
+ * keys are dropped, never stored.
+ */
+export const VisitSchema = z
+  .object({
+    utm_source: z.string().max(60).optional(),
+    utm_medium: z.string().max(60).optional(),
+    utm_campaign: z.string().max(60).optional(),
+    utm_content: z.string().max(60).optional(),
+  })
+  .partial()
+  .optional()
+  .catch(undefined);
+
+export type Visit = z.infer<typeof VisitSchema>;
+
+/** The visit as the four nullable utm columns (CheckSource, Case). */
+export function utmColumns(visit: Visit | null | undefined) {
+  return {
+    utmSource: visit?.utm_source || null,
+    utmMedium: visit?.utm_medium || null,
+    utmCampaign: visit?.utm_campaign || null,
+    utmContent: visit?.utm_content || null,
+  };
+}
+
 const DraftSchema = z.object({
   // S0 answers are enum/boolean shaped by design — never free text (§11a).
   answers: z.record(z.string().max(64), z.union([z.string().max(64), z.boolean()])),
   outcome: z.enum(OUTCOMES),
+  visit: VisitSchema,
 });
+
+/** "How did you hear about us?" — the fixed choices only, never free text. */
+const SourceSchema = z.object({ heardFrom: z.enum(HEARD_FROM_CODES) });
+
+/** CheckSource rows live 14 months (analytics plan §2: raw events 14 months). */
+const SOURCE_RETENTION_MONTHS = 14;
 
 export default async function eligibilityRoutes(fastify: FastifyInstance) {
   const draftLimit = { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } };
 
   fastify.post('/draft', draftLimit, async (request) => {
-    const { answers, outcome } = DraftSchema.parse(request.body);
+    const { answers, outcome, visit } = DraftSchema.parse(request.body);
     const token = crypto.randomBytes(24).toString('base64url');
+
+    // The anonymous tally row (heard_about_us_engineering.md §1): the day,
+    // the outcome and the link tag — no token, no answers, no time of day.
+    const source = await prisma.checkSource.create({
+      data: { day: new Date(`${centralDay(new Date())}T00:00:00Z`), outcome, ...utmColumns(visit) },
+      select: { id: true },
+    });
 
     await prisma.eligibilityDraft.create({
       data: {
         token,
         answers,
         outcome,
+        sourceId: source.id,
         expiresAt: new Date(Date.now() + DRAFT_TTL_MS),
       },
     });
 
     return { token };
+  });
+
+  // "How did you hear about us?" (stories A1/B1): one tap on the result
+  // screen. Addressed by the draft token; the answer lands on the tally row.
+  // Answering again overwrites — the latest answer counts, once.
+  fastify.post('/draft/:token/source', draftLimit, async (request, reply) => {
+    const { token } = request.params as { token: string };
+    const parsed = SourceSchema.safeParse(request.body);
+    if (!parsed.success) return reply.status(400).send({ error: 'Unknown choice' });
+    const draft = await prisma.eligibilityDraft.findUnique({ where: { token }, select: { sourceId: true, expiresAt: true } });
+    if (!draft || draft.expiresAt < new Date() || !draft.sourceId) {
+      return reply.status(404).send({ error: 'Draft not found or expired' });
+    }
+    await prisma.checkSource.updateMany({ where: { id: draft.sourceId }, data: { heardFrom: parsed.data.heardFrom } });
+    return { ok: true };
   });
 
   // G-E1: the pending-appeal outcome is the one not-fit that becomes a fit
@@ -96,10 +155,13 @@ export async function sendPendingAppealReminders(now = new Date()): Promise<numb
   return sent;
 }
 
-/** Hard-delete expired drafts (called at boot + on an interval). */
-export async function deleteExpiredEligibilityDrafts(): Promise<number> {
+/** Hard-delete expired drafts (called at boot + on an interval), and tally rows past 14 months. */
+export async function deleteExpiredEligibilityDrafts(now = new Date()): Promise<number> {
   const res = await prisma.eligibilityDraft.deleteMany({
-    where: { expiresAt: { lt: new Date() } },
+    where: { expiresAt: { lt: now } },
   });
+  const cutoff = new Date(now);
+  cutoff.setMonth(cutoff.getMonth() - SOURCE_RETENTION_MONTHS);
+  await prisma.checkSource.deleteMany({ where: { day: { lt: cutoff } } });
   return res.count;
 }

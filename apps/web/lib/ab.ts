@@ -61,9 +61,18 @@ export function visitSource(): Record<string, string> {
   }
 }
 
+/** Global Privacy Control (analytics plan §2): a browser that sends it gets no analytics at all. */
+function gpcOn(): boolean {
+  try {
+    return (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true
+  } catch {
+    return false
+  }
+}
+
 export function captureAb(event: string, properties: Record<string, string | number | boolean> = {}): void {
   const key = process.env.NEXT_PUBLIC_POSTHOG_KEY
-  if (!key) return
+  if (!key || gpcOn()) return
   let context: Record<string, string> = {}
   try {
     context = { path: window.location.pathname, ...visitSource() }

@@ -11,6 +11,7 @@ import { useParams } from 'next/navigation'
 import { apiFetch, API_URL } from '@/lib/api'
 import { useStaffRole } from '@/lib/staff-role'
 import { ago, describeActivity } from '@/lib/tracker'
+import { HEARD_FROM_LABELS, isHeardFrom } from '@hg/case-lifecycle'
 
 interface CaseFile {
   case: {
@@ -19,6 +20,8 @@ interface CaseFile {
     customerEmail: string | null; customerName: string | null
     /** The person in custody, as the family named them (Case.subjectName); null until given, always null on a matter. */
     subjectName?: string | null
+    /** "How did you hear about us?" (story C2): a HEARD_FROM code, or null when not answered. */
+    heardFrom?: string | null
     /** Which deliverable the case gets: the family report, or the counsel packet (a matter). */
     variant: 'family' | 'counsel'; matterVehicle: string | null
   }
@@ -257,6 +260,7 @@ export default function CaseFilePage() {
           <p className="mt-0.5 text-xs text-[#8B949E]" data-testid="case-meta">
             Account: {[c.customerName, c.customerEmail].filter(Boolean).join(' · ') || 'no customer on file'} · {c.lane ?? 'lane —'} · created {when(c.createdAt)}
             {c.expectedReadyAt && <> · promised {new Date(c.expectedReadyAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</>}
+            {c.variant === 'family' && <span data-testid="case-heard"> · heard: {isHeardFrom(c.heardFrom) ? HEARD_FROM_LABELS.en[c.heardFrom] : 'not answered'}</span>}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

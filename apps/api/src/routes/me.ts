@@ -5,7 +5,7 @@ import { createHash } from 'crypto';
 import AdmZip from 'adm-zip';
 import prisma from '@hg/database';
 import { generateToken, verifyToken } from '@hg/auth';
-import { customerView, describeFacts, CaseFactsSchema, caseLabel, caseRef, type CaseFacts, type CaseHold, type CaseStatus } from '@hg/case-lifecycle';
+import { customerView, describeFacts, CaseFactsSchema, caseLabel, caseRef, isHeardFrom, HEARD_FROM_LABELS, type CaseFacts, type CaseHold, type CaseStatus } from '@hg/case-lifecycle';
 import { getStripe } from '../services/payments.service';
 import { getObjectBytes, getObjectSize } from '../services/storage.service';
 import { AuditService, LogAction } from '../services/audit.service';
@@ -409,11 +409,11 @@ export default async function meRoutes(fastify: FastifyInstance) {
     const reviews = await prisma.case.findMany({
       where: { id: { in: access.map((a) => a.caseId) }, status: { not: 'DELETED' } },
       orderBy: { createdAt: 'asc' },
-      select: { id: true, county: true, convictionYear: true, createdAt: true, subjectName: true },
+      select: { id: true, county: true, convictionYear: true, createdAt: true, subjectName: true, heardFrom: true },
     });
     zip.addFile(
       'your-reviews.json',
-      Buffer.from(JSON.stringify(reviews.map((c) => ({ reference: caseRef(c.id), review: caseLabel(c), recordOf: c.subjectName, started: c.createdAt.toISOString().slice(0, 10) })), null, 2))
+      Buffer.from(JSON.stringify(reviews.map((c) => ({ reference: caseRef(c.id), review: caseLabel(c), recordOf: c.subjectName, started: c.createdAt.toISOString().slice(0, 10), heardAboutUs: isHeardFrom(c.heardFrom) ? HEARD_FROM_LABELS.en[c.heardFrom] : null })), null, 2))
     );
     await AuditService.log({
       tenantId, caseId: `account:${userId}`, action: LogAction.CASE_ACCESS, userId,
