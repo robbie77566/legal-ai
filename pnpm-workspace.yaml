@@ -25,6 +25,7 @@ onlyBuiltDependencies:
 overrides:
   proxy-addr: '>=2.0.8'    # GHSA-jqcg-44mw-7w3h — IP spoofing via IPv4-mapped IPv6 (express, via @modelcontextprotocol/sdk)
   handlebars: '>=4.7.10'   # GHSA-8r5x-fm3f-whwj, GHSA-p8wg-vrv2-v86f — JS injection in compile (via @langchain/classic)
+  'cross-spawn@>=7.0.0 <7.1.0': '>=7.1.0 <8'   # critical: command injection on Windows batch files (dev only, via @vitest/coverage-v8 > test-exclude > glob > foreground-child); 2026-12-04
 
 auditConfig:
   ignoreGhsas:
