@@ -45,6 +45,15 @@ describe('Your account', () => {
     expect(screen.getByText(/Start another review/)).toHaveAttribute('href', '/check')
   })
 
+  it('closed site (site_closure.md): the reviews stay, start-another goes', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_CLOSED', '1')
+    wrap(<AccountPage />)
+    await waitFor(() => expect(screen.getAllByTestId('case-card')).toHaveLength(2))
+    expect(screen.getByText('See your report')).toHaveAttribute('href', '/case/c1/report')
+    expect(screen.queryByText(/Start another review/)).toBeNull()
+    vi.unstubAllEnvs()
+  })
+
   it('shows payments with brand/last4 and a receipt, sharing state, terms, and the export link', async () => {
     wrap(<AccountPage />)
     const pay = await screen.findByTestId('payments')

@@ -6,6 +6,7 @@ import { CounselProvider } from '../../components/counsel/CounselContext'
 import ProfessionalNav from '../../components/counsel/ProfessionalNav'
 import CounselGate from '../../components/counsel/CounselGate'
 import NotASubstitute from '../../components/NotASubstitute'
+import ClosureBanner from '../../components/ClosureBanner'
 
 /**
  * The professional app's shell (persona_rollout_plan.md §5 F): the Daybreak
@@ -27,6 +28,7 @@ export default function CounselLayout({ children }: { children: React.ReactNode 
   return (
     <div className={`daybreak font-db-sans ${serif.variable} ${sans.variable} ${mono.variable} min-h-screen`}>
       <CounselProvider>
+        <ClosureBanner />
         <ProfessionalNav />
         <main className="mx-auto w-full max-w-5xl px-5 py-8">
           <CounselGate>{children}</CounselGate>

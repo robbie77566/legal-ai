@@ -125,6 +125,11 @@ services:
       # run that clears the quality gates is released by the system. Held
       # runs wait in /ops/holds.
       - { key: AUTO_APPROVE, value: "1" }
+      # Site closure (founder decision 2026-12-13, docs/operations/site_closure.md):
+      # "1" refuses new checks, accounts, purchases, matters and invitations
+      # with 410; existing customers keep sign-in, uploads and downloads.
+      # Remove (or set "0") on BOTH services to reopen.
+      - { key: SITE_CLOSED, value: "1" }
       - { key: ZIP_CONCURRENCY, value: "1" }
       - { key: AWS_ACCESS_KEY_ID, sync: false }
       - { key: AWS_SECRET_ACCESS_KEY, sync: false }
@@ -183,6 +188,9 @@ services:
         fromDatabase: { name: hg-postgres, property: connectionString }
       - { key: COOKIE_DOMAIN, value: .snotnoselegal.com }
       - { key: NEXT_PUBLIC_POSTHOG_KEY, sync: false }
+      # Site closure (docs/operations/site_closure.md): baked into the build, so
+      # changing it redeploys the web service. Pairs with the api's SITE_CLOSED.
+      - { key: NEXT_PUBLIC_SITE_CLOSED, value: "1" }
       # Sign-in log and alerts (staff_console.md §12): authorize() runs HERE,
       # so the admin's first-sign-in SMS is sent from the web process. All
       # four unset = attempts still logged, no SMS (console transport).

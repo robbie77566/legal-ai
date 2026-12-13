@@ -8,6 +8,7 @@
  */
 import Link from 'next/link'
 import BrandLogo from '../daybreak/BrandLogo'
+import { siteClosed } from '../../lib/closure'
 
 export const PROFESSIONAL_SITE_NAV: ReadonlyArray<[string, string]> = [
   ['/for-counsel', 'For counsel'],
@@ -28,13 +29,13 @@ export default function ProfessionalSiteNav() {
         <Link href="/auth/signin?callbackUrl=/go" className="text-db-muted underline" data-testid="nav-signin">
           Sign in
         </Link>
-        <Link
+        {!siteClosed() && <Link
           href="/for-counsel/signup"
           className="inline-flex min-h-11 items-center rounded-full bg-db-accent px-4 py-2 text-sm font-semibold text-db-surface"
           data-testid="nav-signup"
         >
           Open an account
-        </Link>
+        </Link>}
       </div>
     </nav>
   )

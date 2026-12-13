@@ -16,6 +16,7 @@ import { ATTORNEY_PACKET_CONTENT } from '@/lib/content/attorney-packet'
 import { useFlags } from '@/lib/flags'
 import CaseNav from '../../../../../components/daybreak/CaseNav'
 import NotASubstitute from '../../../../../components/NotASubstitute'
+import { siteClosed } from '@/lib/closure'
 
 /**
  * S6 gated delivery (UI spec §5.7): the interstitial must be dismissed by
@@ -413,7 +414,8 @@ export default function CaseReport() {
           >
             Send your lawyer a secure link
           </Link>
-          <button
+          {/* Closed (docs/operations/site_closure.md): no re-run purchases. */}
+          {!siteClosed() && <button
             onClick={() => {
               // A failed checkout call used to do nothing at all (found
               // 2026-11-01); it now says so, and nothing is charged.
@@ -435,7 +437,7 @@ export default function CaseReport() {
             className="block w-full rounded-xl border border-db-line px-5 py-3 text-center text-sm text-db-muted disabled:opacity-40"
           >
             {rerunState === 'opening' ? 'Opening secure checkout…' : 'Got new documents since this report? Add them & re-run — $99'}
-          </button>
+          </button>}
           {rerunState === 'failed' && (
             <p className="text-sm" role="status" data-testid="rerun-failed">
               We could not open checkout just now. Nothing was charged — try again in a moment, or reply to any of our emails.

@@ -3,6 +3,7 @@ import '../(daybreak)/daybreak.css'
 import PaletteExperiment from '../../components/ab/PaletteExperiment'
 import { LangProvider, LangSwitch } from '../../lib/i18n'
 import BrandLogo from '../../components/daybreak/BrandLogo'
+import ClosureBanner from '../../components/ClosureBanner'
 
 /**
  * Auth pages wear the Daybreak consumer skin (was the legacy dark
@@ -19,6 +20,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className={`daybreak font-db-sans ${serif.variable} ${sans.variable} ${marker.variable} flex min-h-screen flex-col`}>
       <LangProvider>
+      <ClosureBanner />
       <PaletteExperiment />
       <div className="flex flex-1 items-center justify-center p-5">
         <div className="w-full max-w-md">

@@ -112,4 +112,12 @@ describe('re-run from the documents page', () => {
     expect(await screen.findByTestId('rerun-card')).toHaveTextContent(RERUN_CONTENT.es.title)
     expect(screen.getByTestId('rerun-buy')).toHaveTextContent('$99')
   })
+
+  it('closed site (site_closure.md): no re-run card, so nothing to buy', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_CLOSED', '1')
+    renderPage()
+    await waitFor(() => expect(screen.queryByTestId('rerun-card')).toBeNull())
+    expect(screen.queryByTestId('rerun-buy')).toBeNull()
+    vi.unstubAllEnvs()
+  })
 })

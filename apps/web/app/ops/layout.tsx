@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import { apiFetch } from '@/lib/api'
 import { useStaffRole } from '@/lib/staff-role'
 import { signOut, useSession } from 'next-auth/react'
+import ClosureBanner from '@/components/ClosureBanner'
 
 const NAV: [string, string][] = [
   ['/ops', 'Overview'],
@@ -63,6 +64,7 @@ export default function OpsLayout({ children }: { children: React.ReactNode }) {
   }, [])
   return (
     <div className="min-h-screen bg-[#0B0E14] font-sans text-[#E6EDF3]">
+      <ClosureBanner staff />
       <header className="border-b border-[#30363D] px-6 py-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="font-serif text-lg font-bold text-[#D4AF37]">Snot Nose Legal · Operations</span>

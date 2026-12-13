@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test'
 
+// Closed site (docs/operations/site_closure.md): these pages redirect to
+// /closed, so the open-site smoke skips and closed.spec.ts runs instead.
+test.skip(!!process.env.EXPECT_SITE_CLOSED, 'the site is closed — see closed.spec.ts')
+
 /**
  * Public-surface smoke (CI E2E): the brand site + conversion landing render
  * in a real browser with no API behind them. Catches broken pages, dead

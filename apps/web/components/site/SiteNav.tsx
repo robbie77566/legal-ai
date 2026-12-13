@@ -13,6 +13,7 @@ import { SessionContext } from 'next-auth/react'
 import { useContent, LangSwitch } from '../../lib/i18n'
 import { NamePill } from '../daybreak/NamePill'
 import BrandLogo from '../daybreak/BrandLogo'
+import { siteClosed } from '../../lib/closure'
 
 const NAV = {
   en: {
@@ -51,10 +52,14 @@ export default function SiteNav() {
   // Staff on the brand site go through the role-aware landing, not the family page.
   const pillHref = user?.role && user.role !== 'CLIENT' ? '/go' : '/account'
   const signedIn = !!user
+  // Closed (docs/operations/site_closure.md): the marketing pages and the
+  // check all redirect to /closed, so the nav keeps only sign-in and language.
+  const closed = siteClosed()
   return (
     <nav className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 px-5 py-5">
       <BrandLogo size="nav" />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        {!closed && <>
         <Link href="/how-it-works" className="hover:underline">
           {t.how}
         </Link>
@@ -70,6 +75,7 @@ export default function SiteNav() {
         <Link href="/faq" className="hover:underline">
           {t.faq}
         </Link>
+        </>}
         {signedIn ? (
           <NamePill name={user?.name} email={user?.email} compact href={pillHref} />
         ) : (
@@ -78,12 +84,12 @@ export default function SiteNav() {
           </Link>
         )}
         <LangSwitch />
-        <Link
+        {!closed && <Link
           href="/check"
           className="inline-flex min-h-11 items-center rounded-full bg-db-accent px-4 py-2 text-sm font-semibold text-db-surface"
         >
           {signedIn ? t.ctaAgain : t.cta}
-        </Link>
+        </Link>}
       </div>
     </nav>
   )

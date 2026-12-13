@@ -33,6 +33,15 @@ describe('re-run button (found 2026-11-01: a failed checkout call did nothing)',
     expect(await screen.findByTestId('rerun-failed')).toHaveTextContent(/could not open checkout/)
     expect(calls.some((u) => u.endsWith('/checkout/session'))).toBe(true)
   })
+
+  it('closed site (site_closure.md): the report reads as before, with no re-run to buy', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_CLOSED', '1')
+    render(<CaseReport />)
+    fireEvent.click(await screen.findByRole('button', { name: /Read it now/ }))
+    expect(await screen.findByText('Finding in v2')).toBeInTheDocument()
+    expect(screen.queryByTestId('rerun-button')).toBeNull()
+    vi.unstubAllEnvs()
+  })
 })
 
 describe('report versions', () => {

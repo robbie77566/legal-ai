@@ -5,6 +5,8 @@ import './daybreak.css'
 import PaletteExperiment from '../../components/ab/PaletteExperiment'
 import SiteFooter from '../../components/SiteFooter'
 import { LangProvider } from '../../lib/i18n'
+import ClosureBanner from '../../components/ClosureBanner'
+import { siteClosed } from '../../lib/closure'
 
 /**
  * Daybreak — the consumer surface (mvp_ui_design_spec.md). Light, warm, calm,
@@ -33,7 +35,20 @@ const SHARE_TITLE = 'See what’s really in a Texas court record, usually within
 const SHARE_DESCRIPTION =
   'Every page read, every finding quoted word for word with page and line. $299, one price. Free 2-minute check. Not a law firm, not legal advice.'
 
-export const metadata: Metadata = {
+// Closed (docs/operations/site_closure.md): search results and link previews
+// stop selling a review that can no longer be bought.
+const CLOSED_TITLE = `${BRAND.name} has closed`
+const CLOSED_DESCRIPTION = `${BRAND.name} is no longer taking new reviews. Existing customers can sign in to download their reports.`
+const closed = siteClosed()
+
+export const metadata: Metadata = closed ? {
+  metadataBase: new URL(process.env.NEXTAUTH_URL ?? BRAND.url),
+  title: CLOSED_TITLE,
+  description: CLOSED_DESCRIPTION,
+  robots: { index: false, follow: false },
+  openGraph: { type: 'website', siteName: BRAND.name, title: CLOSED_TITLE, description: CLOSED_DESCRIPTION },
+  twitter: { card: 'summary_large_image', title: CLOSED_TITLE, description: CLOSED_DESCRIPTION },
+} : {
   metadataBase: new URL(process.env.NEXTAUTH_URL ?? BRAND.url),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
@@ -58,6 +73,7 @@ export default function DaybreakLayout({ children }: { children: React.ReactNode
   return (
     <div className={`daybreak font-db-sans ${serif.variable} ${sans.variable} ${mono.variable} ${marker.variable}`}>
       <LangProvider>
+        <ClosureBanner />
         <PaletteExperiment />
         {children}
         <SiteFooter />

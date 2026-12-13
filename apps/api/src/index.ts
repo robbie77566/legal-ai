@@ -15,6 +15,7 @@ import qaRoutes from './routes/qa'
 import opsRoutes from './routes/ops'
 import nextStepsRoutes, { sharedReportRoutes } from './routes/next-steps'
 import eligibilityRoutes, { deleteExpiredEligibilityDrafts } from './routes/eligibility'
+import { registerClosure } from './services/closure'
 import checkoutRoutes from './routes/checkout'
 import authRecoveryRoutes from './routes/auth-recovery'
 import meRoutes from './routes/me'
@@ -107,6 +108,10 @@ fastify.setErrorHandler((err, request, reply) => {
   request.log.error({ err }, 'unhandled error')
   return reply.status(500).send({ error: 'Something went wrong on our end.' })
 })
+
+// Site closure (services/closure.ts): with SITE_CLOSED=1, routes that start
+// new business answer 410 before auth runs. Existing customers are untouched.
+registerClosure(fastify)
 
 // Every route below requires a verified NextAuth session (plugins/auth.ts).
 registerAuth(fastify)

@@ -18,6 +18,7 @@ import Link from 'next/link'
 import { getAllowance, listCredits, listMatters, type MatterSummary } from '@/lib/api'
 import { BUCKET_LABEL, lawyerGateMessage, professionalStatus } from '@/lib/counsel'
 import { useCounsel } from '@/components/counsel/CounselContext'
+import { siteClosed } from '@/lib/closure'
 
 interface Allowance { kind: 'PILOT' | 'PUBLIC_INTEREST' | 'OFFICE'; granted: number; used: number; remaining: number; resetsAt: string | null; pilot: boolean }
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -54,7 +55,7 @@ export default function CounselHome() {
           <p className="text-sm text-db-muted">{me?.organisation.name}</p>
           <h1 className="mt-1 font-db-serif text-3xl font-semibold">Matters</h1>
         </div>
-        {canOpen && (
+        {canOpen && !siteClosed() && (
           <Link href="/counsel/matters/new" className="rounded-xl bg-db-accent px-5 py-3 font-semibold text-db-surface" data-testid="open-matter">
             Open a matter
           </Link>
@@ -99,7 +100,9 @@ export default function CounselHome() {
           <p className="mt-2 text-[15px] text-db-muted">
             A matter is one record: the vehicle you are filing under, the county and cause number, the client&rsquo;s initials — never a name — and the dates the clock runs from. Open it, upload the volumes, and the page meter prices the record before anything runs.
           </p>
-          {canOpen ? (
+          {siteClosed() ? (
+            <p className="mt-4 text-sm text-db-muted" data-testid="counsel-closed">Snot Nose Legal has closed and is not opening new matters. Your existing matters and packets stay available here.</p>
+          ) : canOpen ? (
             <Link href="/counsel/matters/new" className="mt-4 inline-block rounded-xl bg-db-accent px-5 py-3 font-semibold text-db-surface">
               Open your first matter
             </Link>

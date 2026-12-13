@@ -21,6 +21,7 @@ import { ATTORNEY_PACKET_CONTENT } from '@/lib/content/attorney-packet'
 import { INTERVIEW_CONTENT } from '@/lib/content/interview'
 import { RERUN_CONTENT } from '@/lib/content/rerun'
 import { HEARD_FROM_CONTENT } from '@/lib/content/heard-from'
+import { CLOSED_CONTENT } from '@/lib/content/closed'
 
 beforeEach(() => window.localStorage.clear())
 
@@ -58,6 +59,7 @@ describe('i18n (i18n_localization.md)', () => {
     assertParity(ATTORNEY_PACKET_CONTENT.en, ATTORNEY_PACKET_CONTENT.es, 'attorney-packet')
     assertParity(INTERVIEW_CONTENT.en, INTERVIEW_CONTENT.es, 'interview')
     assertParity(RERUN_CONTENT.en, RERUN_CONTENT.es, 'rerun')
+    assertParity(CLOSED_CONTENT.en, CLOSED_CONTENT.es, 'closed')
     assertParity(HEARD_FROM_CONTENT.en, HEARD_FROM_CONTENT.es, 'heard-from')
   })
 

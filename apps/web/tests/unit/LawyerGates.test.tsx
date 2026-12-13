@@ -121,6 +121,13 @@ describe('/counsel home', () => {
     expect(await screen.findByTestId('open-matter')).toBeInTheDocument()
     expect(screen.queryByTestId('lawyer-gate-banner')).toBeNull()
   })
+  it('closed site (site_closure.md): even a verified owner opens no new matter', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_CLOSED', '1')
+    ctx.value.me = me({ lawyerSeat: true, user: { barVerified: true, barVerificationStatus: 'VERIFIED' } })
+    render(<CounselHome />)
+    await waitFor(() => expect(screen.queryByTestId('open-matter')).toBeNull())
+    vi.unstubAllEnvs()
+  })
 })
 
 describe('the matter page for a non-lawyer seat', () => {

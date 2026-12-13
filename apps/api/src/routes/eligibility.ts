@@ -143,6 +143,9 @@ export async function createEligibilityLead(email: string, outcome: string) {
 
 /** Daily sweep: the one reminder, stamped idempotently. */
 export async function sendPendingAppealReminders(now = new Date()): Promise<number> {
+  // A closed service invites nobody back (services/closure.ts).
+  const { siteClosed } = await import('../services/closure');
+  if (siteClosed()) return 0;
   const due = await prisma.eligibilityLead.findMany({ where: { remindAt: { lte: now }, remindedAt: null }, take: 200 });
   const origin = (process.env.WEB_ORIGIN ?? 'http://localhost:3000').split(',')[0];
   const { sendPendingAppealReminder } = await import('@hg/email');

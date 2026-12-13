@@ -4,6 +4,7 @@ import Link from 'next/link'
 import SiteNav from '../../../components/site/SiteNav'
 import { useContent } from '../../../lib/i18n'
 import { CONTACT_CONTENT as C } from '../../../lib/content/contact'
+import { siteClosed } from '@/lib/closure'
 
 export default function Contact() {
   const t = useContent(C)
@@ -30,11 +31,11 @@ export default function Contact() {
         <h2 className="font-db-serif text-xl font-semibold">{t.cantTitle}</h2>
         <p className="mt-2 text-db-muted">{t.cant}</p>
       </section>
-      <div className="py-10 text-center">
+      {!siteClosed() && <div className="py-10 text-center">
         <Link href="/check" className="inline-block rounded-xl bg-db-accent px-6 py-4 text-lg font-semibold text-db-surface">
           {t.cta}
         </Link>
-      </div>
+      </div>}
     </main>
   )
 }

@@ -1,5 +1,9 @@
 import { test, expect, type Page } from '@playwright/test'
 
+// Closed site (docs/operations/site_closure.md): these pages redirect to
+// /closed, so the open-site smoke skips and closed.spec.ts runs instead.
+test.skip(!!process.env.EXPECT_SITE_CLOSED, 'the site is closed — see closed.spec.ts')
+
 /**
  * "How did you hear about us?" in a real browser (heard_about_us_test_plan.md
  * E1–E2). The API is mocked with page.route, so this runs the same in CI (no

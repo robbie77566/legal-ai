@@ -14,6 +14,10 @@ import {
   type Professional,
 } from './helpers/counsel'
 
+// Closed site (docs/operations/site_closure.md): these pages redirect to
+// /closed, so the open-site smoke skips and closed.spec.ts runs instead.
+test.skip(!!process.env.EXPECT_SITE_CLOSED, 'the site is closed — see closed.spec.ts')
+
 /**
  * Workstream F (persona_rollout_plan.md §5 F) in a real browser.
  *

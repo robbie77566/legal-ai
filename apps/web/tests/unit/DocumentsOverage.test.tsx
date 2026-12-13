@@ -122,6 +122,17 @@ describe('documents page — overage offer card (K2)', () => {
     expect(screen.getByText('5,100 / 5,000')).toBeInTheDocument() // the mono meter still reads the truth
   })
 
+  it('closed site (site_closure.md): the card still tells the truth but sells nothing, and points to a person', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_CLOSED', '1')
+    meter = { billable: 5100, duplicatesIgnored: 0, cap: 5000, purchasedBlocks: 0, allowance: 5000 }
+    renderPage()
+    const card = await screen.findByTestId('overage-card')
+    expect(card).toHaveTextContent('Your record is 5,100 pages.')
+    expect(screen.queryByTestId('overage-buy')).toBeNull()
+    expect(screen.getByTestId('overage-closed')).toHaveTextContent(/closed/)
+    vi.unstubAllEnvs()
+  })
+
   it('a paid block raises the allowance: 5,100 pages with one block bought shows no card', async () => {
     meter = { billable: 5100, duplicatesIgnored: 0, cap: 5000, purchasedBlocks: 1, allowance: 7500 }
     renderPage()

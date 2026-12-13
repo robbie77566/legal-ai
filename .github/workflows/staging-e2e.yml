@@ -75,6 +75,12 @@ jobs:
         env:
           CI: true
           PLAYWRIGHT_BASE_URL: ${{ env.WEB }}
+          # Closed mode (docs/operations/site_closure.md): staging runs with
+          # SITE_CLOSED=1, so the open-site smoke skips and closed.spec.ts
+          # checks the redirect, the banner and the api's 410s. Remove both
+          # lines when the site reopens.
+          EXPECT_SITE_CLOSED: "1"
+          E2E_API_URL: ${{ env.API }}
 
       - name: Upload report
         if: failure()

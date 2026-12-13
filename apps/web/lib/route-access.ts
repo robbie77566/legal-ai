@@ -45,3 +45,14 @@ export function isAuthorized(path: string, token: RouteIdentity | null | undefin
   if (path.startsWith('/qa')) return role === 'ADMIN' || role === 'ATTORNEY'
   return true // /case, /account, /cases — authentication is the only requirement here
 }
+
+/**
+ * Pages the middleware sends through sign-in (the matcher also lists the
+ * closure redirects, which need no session). /counsel/join and
+ * /account/confirm-email work signed out — both are token-verified by the API.
+ */
+const PROTECTED = [/^\/counsel$/, /^\/counsel\/(?!join$|join\/).+/, /^\/qa(\/|$)/, /^\/ops(\/|$)/, /^\/case(\/|$)/, /^\/cases$/, /^\/account$/, /^\/account\/(?!confirm-email).*/]
+
+export function needsAuth(path: string): boolean {
+  return PROTECTED.some((re) => re.test(path))
+}

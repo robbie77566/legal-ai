@@ -58,6 +58,7 @@ In production (Render) there are no files: every value is a service env var (blu
 
 | Var | 🔑 | Purpose | Where to get it |
 |---|---|---|---|
+| `SITE_CLOSED` | | **Closed mode (2026-12-13).** `1` makes the api answer 410 `{ closed: true }` to every request that starts new business (free check, account, checkout and promo, counsel sign-up, matters, quotes, packs, invitations, Record Desk requests) and stops the pending-appeal reminder emails. Sign-in, existing cases, uploads for paid reviews, downloads, export, deletion and the staff console are untouched. Read per request | Blueprints set **1** on api and api-staging while the site is closed. Unset or `0` = open. See `docs/operations/site_closure.md` |
 | `STRIPE_SECRET_KEY` | 🔑 | Payments (`sk_live_…` in prod) | Stripe Dashboard → Developers → API keys (live mode) |
 | `STRIPE_WEBHOOK_SECRET` | 🔑 | Verifies webhook signatures (`whsec_…`, per endpoint) | Create the endpoint first (Dashboard → Webhooks → `https://api.<domain>/webhooks/stripe`) → Signing secret → Reveal |
 | `STRIPE_AUTOMATIC_TAX` / `STRIPE_TAX_CODE` | | Stripe Tax flag + product tax code (default `txcd_20030000`) | Set per the TX sales-tax determination |
@@ -87,6 +88,7 @@ In production (Render) there are no files: every value is a service env var (blu
 | `COOKIE_DOMAIN` | | Session-cookie Domain attribute so www's cookie reaches api.snotnoselegal.com | Prod ONLY: `.snotnoselegal.com` (blueprint sets it). NEVER set in dev — a domain attribute breaks localhost/LAN cookies. Unset = NextAuth default host-only cookie |
 | `NEXT_PUBLIC_API_URL` | | Where the browser calls the API | Prod `https://api.snotnoselegal.com`; dev `http://localhost:3001` or the LAN address for device testing |
 | `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST` | | Palette A/B + landing events (same `phc_` token as the api's) | as above |
+| `NEXT_PUBLIC_SITE_CLOSED` | | Web twin of `SITE_CLOSED`: `1` sends the selling pages to `/closed`, shows the closure banner and hides every buy / new-work button. Baked in at build, so a change redeploys the web | Blueprints set **1** on web and web-staging while the site is closed; always change it together with the api's `SITE_CLOSED` |
 | `TWILIO_ACCOUNT_SID` | 🔑 | **Sign-in alerts (2026-10-31, staff_console.md §12).** The admin's first-sign-in SMS is sent from the web process because `authorize()` runs there. Unset = no SMS; attempts are still logged and the body is printed to the web log | Twilio Console → Account Info → Account SID (`AC…`) |
 | `TWILIO_AUTH_TOKEN` | 🔑 | Twilio's API secret for the SID above | Twilio Console → Account Info → Auth Token (rotate from the same page) |
 | `TWILIO_FROM` | 🔑 | The number the alert is sent from, E.164 | A number purchased in the Twilio Console (Phone Numbers → Buy; ~$1.15/mo), SMS-capable, A2P-registered for US traffic |

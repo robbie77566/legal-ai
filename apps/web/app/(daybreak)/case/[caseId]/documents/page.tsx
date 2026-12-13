@@ -12,6 +12,8 @@ import { OVERAGE_CONTENT } from '@/lib/content/overage'
 import { INTERVIEW_CONTENT } from '@/lib/content/interview'
 import { RERUN_CONTENT } from '@/lib/content/rerun'
 import { checklistReadiness, docPriority, familyOverage, TIERS, TIER_META, type DocTier } from '@hg/case-lifecycle'
+import { siteClosed } from '@/lib/closure'
+import { BRAND } from '@hg/case-lifecycle'
 
 /**
  * S2/S3 checklist home (UI spec §5.4–5.5): per-item upload embedded in the
@@ -1065,6 +1067,12 @@ export default function CaseDocuments() {
             )}
             <p className="mt-2 text-sm text-db-muted">{tpl(overageCopy.safe, { allowance: overage.allowance.toLocaleString('en-US') })}</p>
             {overageReturned && <p className="mt-2 text-sm" data-testid="overage-confirming">{overageCopy.confirming}</p>}
+            {/* Closed (docs/operations/site_closure.md): no more pages are sold; a person answers instead. */}
+            {siteClosed() ? (
+              <p className="mt-3 rounded-lg border border-db-line bg-db-surface p-3 text-sm" data-testid="overage-closed">
+                We have closed and can no longer sell additional pages. Email {BRAND.email} and we will tell you what happens next for this review.
+              </p>
+            ) : <>
             <button
               type="button"
               onClick={() => void buyOverage()}
@@ -1076,12 +1084,13 @@ export default function CaseDocuments() {
             </button>
             {overageBusy === 'opening' && <p className="mt-2 text-xs text-db-muted">{overageCopy.opening}</p>}
             {overageBusy === 'failed' && <p className="mt-2 text-xs" role="status">{overageCopy.failed}</p>}
+            </>}
           </div>
         )}
         {overageReturned && !overage && meter && (meter.purchasedBlocks ?? 0) > 0 && (
           <p className="mt-3 rounded-lg border border-db-line bg-db-surface p-3 text-sm" role="status" data-testid="overage-paid">{overageCopy.paid}</p>
         )}
-        {!editable && data && (data.status === 'READY' || data.status === 'DELIVERED' || data.status === 'REFUNDED') && (
+        {!siteClosed() && !editable && data && (data.status === 'READY' || data.status === 'DELIVERED' || data.status === 'REFUNDED') && (
           <div className="mt-3 rounded-xl border-2 border-db-accent bg-db-accent-soft p-4" data-testid="rerun-card">
             <p className="font-db-serif text-lg font-semibold">{rerunCopy.title}</p>
             <p className="mt-1 text-sm">{rerunCopy.body}</p>

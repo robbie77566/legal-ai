@@ -17,6 +17,7 @@ import { trackerModel } from '@/lib/tracker'
 import { tpl, useContent, useLang } from '@/lib/i18n'
 import { BACKUP_EMAIL_CONTENT } from '@/lib/content/backup-email'
 import type { CustomerView } from '@hg/case-lifecycle'
+import { siteClosed } from '@/lib/closure'
 
 interface Review {
   id: string; title: string; status: string; stage: CustomerView; expectedReadyAt: string | null; factsLine: string
@@ -127,9 +128,10 @@ export default function AccountPage() {
                 </div>
               )
             })}
-            {me.reviews.length === 0 && <p className="text-db-muted">No reviews yet — the free check is where every review starts.</p>}
+            {me.reviews.length === 0 && <p className="text-db-muted">{siteClosed() ? 'No reviews on this account.' : 'No reviews yet — the free check is where every review starts.'}</p>}
           </div>
-          <Link href="/check" className="mt-3 inline-block rounded-xl border-2 border-db-accent px-5 py-3 font-semibold text-db-accent">Start another review</Link>
+          {/* Closed (docs/operations/site_closure.md): no new reviews, so no door to one. */}
+          {!siteClosed() && <Link href="/check" className="mt-3 inline-block rounded-xl border-2 border-db-accent px-5 py-3 font-semibold text-db-accent">Start another review</Link>}
         </section>
 
         <section className="mt-8" id="settings" data-testid="account">

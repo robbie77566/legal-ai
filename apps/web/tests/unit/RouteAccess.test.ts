@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isAuthorized, accountKindOf } from '@/lib/route-access'
+import { isAuthorized, accountKindOf, needsAuth } from '@/lib/route-access'
 import * as middleware from '@/middleware'
 
 /**
@@ -66,17 +66,19 @@ describe('route matrix (web middleware authorized callback)', () => {
     expect(matchers).toContain('/ops/:path*')
   })
 
-  it('the middleware matches every /counsel page except /counsel/join (an invitation is accepted signed out)', () => {
-    const matchers = (middleware.config.matcher as string[]).filter((m) => m.startsWith('/counsel'))
-    // Next compiles matchers with path-to-regexp; the custom group below is the one we wrote.
-    // The custom group is already a regular expression; anchor it and test.
-    const matches = (path: string) => matchers.some((m) => (m === '/counsel' ? path === '/counsel' : new RegExp(`^${m}$`).test(path)))
-    expect(matches('/counsel')).toBe(true)
-    expect(matches('/counsel/matters/new')).toBe(true)
-    expect(matches('/counsel/org')).toBe(true)
-    expect(matches('/counsel/join')).toBe(false)
-    expect(matches('/counsel/join/')).toBe(false)
-    expect(matches('/counsel/joint')).toBe(true)
+  it('the middleware sends every /counsel page through sign-in except /counsel/join (an invitation is accepted signed out)', () => {
+    expect((middleware.config.matcher as string[])).toContain('/counsel/:path*')
+    expect(needsAuth('/counsel')).toBe(true)
+    expect(needsAuth('/counsel/matters/new')).toBe(true)
+    expect(needsAuth('/counsel/org')).toBe(true)
+    expect(needsAuth('/counsel/join')).toBe(false)
+    expect(needsAuth('/counsel/join/')).toBe(false)
+    expect(needsAuth('/counsel/joint')).toBe(true)
+  })
+
+  it('family and staff surfaces need a session; the public site and the signed-out token links do not', () => {
+    for (const p of ['/case/x', '/case/x/report', '/cases', '/account', '/account/settings', '/ops', '/ops/team', '/qa']) expect(needsAuth(p), p).toBe(true)
+    for (const p of ['/', '/closed', '/privacy', '/account/confirm-email', '/shared/tok', '/auth/signin', '/casesx', '/opsy']) expect(needsAuth(p), p).toBe(false)
   })
 
   it('reads the kind from the role only when the claim is missing', () => {
